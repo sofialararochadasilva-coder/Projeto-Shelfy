@@ -1,25 +1,87 @@
-<a href="<?= e(url('user')) ?>">Voltar</a>
+<div class="container py-5" style="max-width: 600px;">
 
-<h1><?= e($title) ?></h1>
+    <h1 class="mb-3">
+        <?= e($title) ?>
+    </h1>
 
-<form method="post" action="<?= e(url('user/store')) ?>" data-validate>
-    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+    <p class="text-muted">
+        Crie sua conta para começar sua jornada literária.
+    </p>
 
-    <label>Nome
-        <input name="name" required maxlength="100"
-               value="<?= e($old['name'] ?? '') ?>">
-    </label>
-    <?php if (isset($errors['name'])): ?>
-        <p class="erro"><?= e($errors['name']) ?></p>
+    <?php if (!empty($sucesso)): ?>
+        <div class="alert alert-success">
+            Conta criada com sucesso!
+        </div>
     <?php endif; ?>
 
-    <label>E-mail
-        <input type="email" name="email" required maxlength="150"
-               value="<?= e($old['email'] ?? '') ?>">
-    </label>
-    <?php if (isset($errors['email'])): ?>
-        <p class="erro"><?= e($errors['email']) ?></p>
-    <?php endif; ?>
+    <form method="POST" action="<?= e(url('user/store')) ?>">
 
-    <button type="submit">Salvar</button>
-</form>
+        <input type="hidden" name="csrf"
+               value="<?= e($csrf) ?>">
+
+        <div class="mb-3">
+            <label for="name" class="form-label">Nome</label>
+
+            <input type="text" class="form-control"
+                   id="name" name="name"
+                   maxlength="100" required
+                   value="<?= e($old['name'] ?? '') ?>">
+
+            <?php if (isset($errors['name'])): ?>
+                <p class="text-danger">
+                    <?= e($errors['name']) ?>
+                </p>
+            <?php endif; ?>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+
+            <input type="email" class="form-control"
+                   id="email" name="email"
+                   maxlength="150" required
+                   value="<?= e($old['email'] ?? '') ?>">
+
+            <?php if (isset($errors['email'])): ?>
+                <p class="text-danger">
+                    <?= e($errors['email']) ?>
+                </p>
+            <?php endif; ?>
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">
+                Senha
+            </label>
+            <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                minlength="8"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="confirm_password" class="form-label">
+                Confirmar senha
+            </label>
+
+            <input type="password" class="form-control"
+                   id="confirm_password"
+                   name="confirm_password" required>
+
+            <?php if (isset($errors['confirm_password'])): ?>
+                <p class="text-danger">
+                    <?= e($errors['confirm_password']) ?>
+                </p>
+            <?php endif; ?>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">
+            Criar minha conta
+        </button>
+
+    </form>
+</div>

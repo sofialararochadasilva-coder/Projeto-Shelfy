@@ -27,47 +27,86 @@ class UserController
         ]);
     }
 
-    public function create(): void
-    {
+    public function create(): void{
+        $csrf = $this->csrfToken();
+
+        // Verifica se um cadastro acabou de ser realizado.
+        $sucesso = $_SESSION['cadastro_sucesso'] ?? false;
+        unset($_SESSION['cadastro_sucesso']);
         $this->render('users/form', [
-            'title'  => 'Novo usuário',
-            'errors' => [],
-            'old'    => [],
-            'csrf'   => $this->csrfToken(),
+            'title'   => 'Criar conta no Shelfy',
+            'errors'  => [],
+            'old'     => [],
+            'csrf'    => $csrf,
+            'sucesso' => $sucesso,
         ]);
     }
 
-    public function store(): void
-    {
+    public function store(): void {
+        // Aceita somente requisições POST.
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
             exit('Método não permitido');
         }
+
+        // Verifica a proteção do formulário.
         $this->checkCsrf();
 
+        // Recebe os dados enviados pelo formulário.
         $input = [
-            'name'  => trim($_POST['name'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
+            'name' => is_string($_POST['name'] ?? null)
+                ? trim($_POST['name']) : '',
+
+            'email' => is_string($_POST['email'] ?? null)
+                ? trim($_POST['email']) : '',
+
+            'password' => $_POST['password'] ?? '',
+
+            'confirm_password' => $_POST['confirm_password'] ?? '',
         ];
 
-        $errors = (new UserValidator())->validate($input);
-        if (!$errors &&  User::emailExists($input['email'])) {
+        // Valida os dados.
+        $validator = new UserValidator();
+        $errors = $validator->validate($input);
+
+        // Verifica se o e-mail já existe.
+        if (
+            !isset($errors['email']) &&
+            User::emailExists($input['email'])
+        ) {
             $errors['email'] = 'Este e-mail já está cadastrado.';
         }
 
+        // Se houver erros, mostra o formulário novamente.
         if ($errors) {
             http_response_code(422);
+
             $this->render('users/form', [
-                'title'  => 'Novo usuário',
+                'title' => 'Criar conta no Shelfy',
                 'errors' => $errors,
-                'old'    => $input,
-                'csrf'   => $this->csrfToken(),
+                'old' => [
+                    'name' => $input['name'],
+                    'email' => $input['email'],
+                ],
+                'csrf' => $this->csrfToken(),
+                'sucesso' => false,
             ]);
+
             return;
         }
 
-        User::create($input['name'], $input['email']);
-        header('Location: ' . url('user/index'));
+        // Cadastra o usuário no MySQL.
+        User::create(
+            $input['name'],
+            $input['email'],
+            $input['password']
+        );
+
+        // Guarda a mensagem de sucesso na sessão.
+        $_SESSION['cadastro_sucesso'] = true;
+
+        // Volta ao formulário.
+        header('Location: ' . url('user/create'));
         exit;
     }
 
