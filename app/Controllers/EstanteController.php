@@ -1,0 +1,169 @@
+<?php
+namespace App\Controllers;
+
+use App\Models\Leitura;
+use App\Models\Livro;
+
+class EstanteController{
+    // Exibe a estante do usuário
+    public function index(): void{
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+
+        $usuarioId = (int) $_SESSION['usuario_id'];
+
+        $leituras = Leitura::listarPorUsuario($usuarioId);
+        $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+        $this->render('estante/index', [ 'title' => 'Minha estante', 'leituras' => $leituras, 'csrf' => $_SESSION['csrf']
+        ]);
+    }
+
+    // Adiciona um livro à estante
+    public function adicionar(string $id = ''): void{
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Método não permitido.');
+        }
+
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+
+        // Proteção CSRF
+        $token = $_POST['csrf'] ?? null;
+        $tokenSessao = $_SESSION['csrf'] ?? null;
+
+        if (
+            !is_string($token) ||
+            !is_string($tokenSessao) ||
+            $tokenSessao === '' ||
+            !hash_equals($tokenSessao, $token)
+        ) {
+            http_response_code(403);
+            exit('Token inválido.');
+        }
+
+        // Valida o identificador do livro
+        if (!ctype_digit($id) || (int) $id < 1) {
+            http_response_code(400);
+            exit('ID inválido.');
+        }
+
+        // Confirma que o livro existe
+        $livro = Livro::find((int) $id);
+
+        if (!$livro) {
+            http_response_code(404);
+            exit('Livro não encontrado.');
+        }
+
+        $usuarioId = (int) $_SESSION['usuario_id'];
+
+        // Registra a leitura no banco
+        Leitura::iniciar($usuarioId, (int) $id);
+
+        header('Location: ' . url('estante/index'));
+        exit;
+    }
+
+    public function atualizar(string $id = ''): void {
+        // 1. Aceita apenas requisições POST
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Método não permitido.');
+        }
+
+        // 2. Verifica se existe usuário autenticado
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+
+        // 3. Valida o identificador do livro
+        if (!ctype_digit($id) || (int) $id < 1) {
+            http_response_code(400);
+            exit('Livro inválido.');
+        }
+
+        // 4. Verifica o token CSRF
+        $token = $_POST['csrf'] ?? null;
+        $tokenSessao = $_SESSION['csrf'] ?? null;
+
+        if (
+            !is_string($token) ||
+            !is_string($tokenSessao) ||
+            $tokenSessao === '' ||
+            !hash_equals($tokenSessao, $token)
+        ) {
+            http_response_code(403);
+            exit('Token inválido.');
+        }
+
+        // 5. Recebe e valida o percentual
+        $valor = $_POST['percentual'] ?? null;
+
+        if (!is_string($valor)) {
+            http_response_code(400);
+            exit('Progresso inválido.');
+        }
+
+        $percentual = filter_var(
+            $valor,
+            FILTER_VALIDATE_INT,
+            [
+                'options' => [
+                    'min_range' => 0,
+                    'max_range' => 100
+                ]
+            ]
+        );
+
+        if ($percentual === false) {
+            http_response_code(400);
+            exit('O progresso deve estar entre 0 e 100.');
+        }
+
+        // 6. Identifica o usuário autenticado
+        $usuarioId = (int) $_SESSION['usuario_id'];
+
+        // 7. Atualiza o progresso no MySQL
+        Leitura::atualizarProgresso( $usuarioId, (int) $id, $percentual);
+
+        // 8. Retorna à estante
+        header('Location: ' . url('estante/index'));
+        exit;
+    }
+
+    // Carrega a View no layout
+    private function render(
+        string $view,
+        array $data = []
+    ): void {
+        $base = __DIR__ . '/../Views/';
+
+        $renderFile = static function (
+            string $__file,
+            array $__data
+        ): string {
+            extract($__data, EXTR_SKIP);
+            ob_start();
+            require $__file;
+            return ob_get_clean();
+        };
+
+        $content = $renderFile(
+            $base . $view . '.php',
+            $data
+        );
+
+        $vars = $data + ['content' => $content];
+
+        echo $renderFile(
+            $base . 'layouts/main.php',
+            $vars
+        );
+    }
+}
