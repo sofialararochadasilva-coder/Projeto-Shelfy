@@ -137,6 +137,72 @@ class EstanteController{
         exit;
     }
 
+    public function salvarPosicao(string $id = ''): void{
+        header('Content-Type: application/json; charset=utf-8');
+        // Aceita somente POST.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Verifica a autenticação.
+        if (empty($_SESSION['usuario_id'])) {
+            http_response_code(401);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Verifica o token CSRF.
+        $token = $_POST['csrf'] ?? null;
+        $tokenSessao = $_SESSION['csrf'] ?? null;
+        if (
+            !is_string($token) ||
+            !is_string($tokenSessao) ||
+            $tokenSessao === '' ||
+            !hash_equals($tokenSessao, $token)
+        ) {
+            http_response_code(403);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Verifica o identificador do livro.
+        if (!ctype_digit($id) || (int) $id < 1) {
+            http_response_code(400);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Recebe a posição.
+        $valor = $_POST['posicao'] ?? null;
+        if (
+            !is_string($valor) ||
+            !ctype_digit($valor) ||
+            (int) $valor > 10000
+        ) {
+            http_response_code(400);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        $usuarioId = (int) $_SESSION['usuario_id'];
+        $livroId = (int) $id;
+        // Verifica se o livro pertence à estante.
+        $leitura = Leitura::buscarPorUsuarioLivro(
+            $usuarioId,
+            $livroId
+        );
+        if (!$leitura) {
+            http_response_code(404);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Salva a posição no banco.
+        Leitura::salvarPosicao(
+            $usuarioId,
+            $livroId,
+            (int) $valor
+        );
+        // Responde ao JavaScript.
+        echo json_encode(['ok' => true]);
+    }
+
     // Carrega a View no layout
     private function render(
         string $view,

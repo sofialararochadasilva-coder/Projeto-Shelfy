@@ -1,3 +1,6 @@
+<?php
+$leitura = $leitura ?? null;
+?>
 <div class="container py-5" style="max-width: 850px;">
 
     <a href="<?= e(url('livro/index')) ?>"
@@ -15,7 +18,22 @@
         </span>
     </div>
 
-    <article class="card shadow-sm">
+    <?php if (empty($leitura)): ?>
+        <div class="alert alert-info">
+            Para guardar automaticamente sua posição,
+            primeiro adicione este livro à sua estante.
+        </div>
+    <?php endif; ?>
+
+    <article class="card shadow-sm" id="area-leitura"
+        data-url-salvar="<?= e(url(
+            'estante/salvarPosicao/' . (int) $livro['id_livro']
+        )) ?>"
+        data-csrf="<?= e($csrf) ?>"
+        data-posicao-salva="<?=
+            (int) ($leitura['posicao_texto'] ?? 0)
+        ?>"
+        data-pode-salvar="<?= $leitura ? '1' : '0' ?>" style="max-height: 65vh; overflow-y: auto;">
         <div class="card-body p-4 p-md-5">
             <div style="
                 font-family: Georgia, serif;
@@ -25,4 +43,18 @@
             "><?= e($livro['texto_livro']) ?></div>
         </div>
     </article>
+
+    <div class="mt-4 mb-4">
+        <div class="d-flex justify-content-between mb-2">
+            <span>Posição no texto</span>
+            <strong id="porcentagem-leitura">0%</strong>
+        </div>
+        <script src="<?= e(BASE_URL . '/public/js/progresso-leitura.js') ?>"></script>
+        <div class="progress">
+            <div id="barra-leitura" class="progress-bar bg-success" style="width: 0%;"></div>
+        </div>
+        <p id="status-posicao" class="text-muted small mt-2">
+            Aguardando leitura...
+        </p>
+    </div>
 </div>

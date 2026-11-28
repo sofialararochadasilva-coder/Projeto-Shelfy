@@ -1,6 +1,8 @@
 <?php
     namespace App\Controllers;
+
     use App\Models\Livro;
+    use App\Models\Leitura;
 
     Class LivroController {
         // Exibe todos os livros cadastrados
@@ -463,11 +465,22 @@
                 exit('Livro não encontrado.');
             }
 
+            // Identifica o usuário conectado.
+            $usuarioId = (int) $_SESSION['usuario_id'];
+            // Busca a posição salva na estante.
+            $leitura = Leitura::buscarPorUsuarioLivro(
+                $usuarioId,
+                (int) $id
+            );
+            // Prepara o token de segurança.
+            $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+
             // Envia os dados para a View
-            $this->render('livros/ler', [
-                'title' => $livro['titulo'],
-                'livro' => $livro
-            ]);
+        $this->render('livros/ler', [
+            'title' => $livro['titulo'],
+            'livro' => $livro,
+            'leitura' => $leitura,
+            'csrf' => $_SESSION['csrf']]);
         }
 
         // Carrega uma View dentro do layout principal

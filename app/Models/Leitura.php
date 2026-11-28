@@ -42,6 +42,7 @@ class Leitura {
                     leitura.id_leitura,
                     leitura.status,
                     leitura.progresso_percentual,
+                    leitura.posicao_texto,
                     livro.id_livro,
                     livro.titulo,
                     livro.autor,
@@ -89,5 +90,33 @@ class Leitura {
 
         $stmt->execute([ $percentual, $status, $percentual, $usuarioId, $livroId ]);
     }
+
+    public static function buscarPorUsuarioLivro( int $usuarioId, int $livroId): ?array{
+        $sql = "SELECT id_leitura, posicao_texto
+                FROM leitura
+                WHERE id_usuario = ?
+                AND id_livro = ?";
+        $stmt = Database::connect()->prepare($sql);
+        $stmt->execute([$usuarioId, $livroId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    // Salva a posição onde o usuário parou.
+    public static function salvarPosicao( int $usuarioId, int $livroId, int $posicao): void {
+
+        $sql = "UPDATE leitura
+                SET posicao_texto = ?
+                WHERE id_usuario = ?
+                AND id_livro = ?";
+
+        $stmt = Database::connect()->prepare($sql);
+
+        $stmt->execute([
+            $posicao,
+            $usuarioId,
+            $livroId
+        ]);
+    }
+
 
 }
