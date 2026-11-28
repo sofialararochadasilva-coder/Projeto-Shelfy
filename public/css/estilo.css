@@ -40,6 +40,34 @@ h1, h2, h3, .titulo-serif {
     color: var(--shelfy-grafite);
     font-weight: 700;
 }
+
+/* Botão principal do Shelfy */
+.btn-shelfy {
+    background-color: #24483E;
+    border: 1px solid #24483E;
+    color: #FFFFFF;
+    transition: background-color 0.2s ease;
+}
+
+.btn-shelfy:hover,
+.btn-shelfy:focus-visible {
+    background-color: #19372F;
+    border-color: #19372F;
+    color: #FFFFFF;
+}
+
+/* Botão secundário */
+.btn-outline-shelfy {
+    background-color: transparent;
+    border: 1px solid #24483E;
+    color: #24483E;
+}
+
+.btn-outline-shelfy:hover {
+    background-color: #24483E;
+    color: #FFFFFF;
+}
+
 /* =========================================================
    4. ESTRUTURA GERAL E BARRA LATERAL (SIDEBAR)
    ========================================================= */

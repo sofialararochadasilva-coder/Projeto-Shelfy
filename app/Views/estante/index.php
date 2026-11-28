@@ -17,10 +17,13 @@
 
         <div class="row g-4">
             <?php foreach ($leituras as $leitura): ?>
-                <?php
-                    $posicao = (int) ($leitura['posicao_texto'] ?? 0);
-                    $percentual = min( 99, max(0, (int) round($posicao / 100)));
-                ?>
+            <?php
+                $posicao = (int) ($leitura['posicao_texto'] ?? 0);
+                $concluido = $leitura['status'] === 'concluido';
+                $percentual = $concluido
+                    ? 100
+                    : min(99, max(0, (int) round($posicao / 100)));
+            ?>
                 <div class="col-md-4">
                     <div class="card h-100 shadow-sm">
                         <div class="card-body">
@@ -37,7 +40,9 @@
                             </span>
                             <div class="mt-3">
                                 <p class="mb-1">
-                                    Posição do texto:
+                                    <?= $concluido
+                                        ? 'Leitura concluída'
+                                        : 'Posição no texto' ?>:
                                     <?= $percentual ?>%
                                 </p>
                                 <div class="progress">
@@ -46,8 +51,6 @@
                                     </div>
                                 </div>
                             </div>
-                           
-
                             <a class="btn btn-success mt-3"
                                href="<?= e(url(
                                    'livro/ler/' . (int) $leitura['id_livro']
@@ -64,5 +67,9 @@
     <a href="<?= e(url('livro/index')) ?>"
        class="btn btn-outline-success mt-4">
         Explorar biblioteca
+    </a>
+    <a href="<?= e(url('estatisticas/index')) ?>"
+    class="btn btn-success mt-4 ms-2">
+        Ver minhas estatísticas
     </a>
 </div>

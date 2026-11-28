@@ -3,12 +3,52 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Validators\UserValidator;
+use App\Models\Castelo;
+use App\Models\Estatistica;
+use App\Models\Desafio;
+use App\Models\Sequencia;
+use App\Models\Sabedoria;
 
-class HomeController
-{
+class HomeController{
     public function index(): void{
+        // Verifica se o leitor está conectado.
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+
+        $usuarioId = (int) $_SESSION['usuario_id'];
+
+        // Recupera as estatísticas do usuário.
+        $resumo = Estatistica::resumo($usuarioId);
+        // Calcula a sequência de atividade do usuário.
+        $sequencia = Sequencia::calcular($usuarioId);
+        // Calcula os pontos de sabedoria do leitor.
+        $sabedoria = Sabedoria::resumo($usuarioId);
+        // Calcula a evolução do castelo.
+        $castelo = Castelo::calcular(
+            (int) $resumo['total_segundos']
+        );
+
+        $desafio = Desafio::doDia();
+        $respostaDesafio = $desafio
+            ? Desafio::respostaDoUsuario(
+                $usuarioId,
+                (int) $desafio['id_desafio']
+            )
+            : null;
+        $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+
+        // Envia as informações para a página inicial.
         $this->render('home/index', [
-            'title' => 'Usuários',
+            'title' => 'Início',
+            'resumo' => $resumo,
+            'castelo' => $castelo,
+            'desafio' => $desafio,
+            'respostaDesafio' => $respostaDesafio,
+            'csrf' => $_SESSION['csrf'],
+            'sequencia' => $sequencia,
+            'sabedoria' => $sabedoria,
         ]);
     }
  

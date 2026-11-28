@@ -76,5 +76,46 @@
             $stmt->execute([$id]);
             return $stmt->rowCount() > 0;
         }
+
+        // Pesquisa livros por título, autor e gênero.
+        public static function filtrar(string $busca = '', string $genero = ''): array {
+            $sql = "SELECT *
+                    FROM livro
+                    WHERE 1 = 1";
+            $parametros = [];
+
+            // Filtra pelo título ou autor.
+            if ($busca !== '') {
+                $sql .= " AND (
+                    titulo LIKE ?
+                    OR autor LIKE ?
+                )";
+                $parametros[] = '%' . $busca . '%';
+                $parametros[] = '%' . $busca . '%';
+            }
+
+            // Filtra pelo gênero literário.
+            if ($genero !== '') {
+                $sql .= " AND genero = ?";
+                $parametros[] = $genero;
+            }
+
+            // Organiza alfabeticamente.
+            $sql .= " ORDER BY titulo ASC";
+            $stmt = Database::connect()->prepare($sql);
+            $stmt->execute($parametros);
+            return $stmt->fetchAll();
+        }
+
+        // Recupera os gêneros existentes no acervo.
+        public static function generosDisponiveis(): array{
+            $sql = "SELECT DISTINCT genero
+                    FROM livro
+                    WHERE genero IS NOT NULL
+                    AND TRIM(genero) <> ''
+                    ORDER BY genero ASC";
+            $stmt = Database::connect()->query($sql);
+            return $stmt->fetchAll(\PDO::FETCH_COLUMN);
+        }
     }
 ?>

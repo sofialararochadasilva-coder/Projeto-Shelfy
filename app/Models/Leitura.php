@@ -92,7 +92,7 @@ class Leitura {
     }
 
     public static function buscarPorUsuarioLivro( int $usuarioId, int $livroId): ?array{
-        $sql = "SELECT id_leitura, posicao_texto
+        $sql = "SELECT id_leitura, posicao_texto, status
                 FROM leitura
                 WHERE id_usuario = ?
                 AND id_livro = ?";
@@ -117,6 +117,24 @@ class Leitura {
             $livroId
         ]);
     }
-
-
+    
+    public static function concluir(
+        int $usuarioId,
+        int $livroId
+    ): bool {
+        $sql = "UPDATE leitura
+                SET
+                    status = 'concluido',
+                    progresso_percentual = 100,
+                    concluido_em = NOW()
+                WHERE id_usuario = ?
+                AND id_livro = ?
+                AND status <> 'concluido'";
+        $stmt = Database::connect()->prepare($sql);
+        $stmt->execute([
+            $usuarioId,
+            $livroId
+        ]);
+        return $stmt->rowCount() > 0;
+    }
 }

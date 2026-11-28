@@ -3,22 +3,44 @@
 
     use App\Models\Livro;
     use App\Models\Leitura;
+    use App\Models\SessaoLeitura;
 
     Class LivroController {
         // Exibe todos os livros cadastrados
         public function index(): void{
-            $livros = Livro::all();
+            // Recebe o texto pesquisado.
+            $busca = $_GET['busca'] ?? '';
 
-            // Cria o token usado nos formulários
+            // Recebe o gênero selecionado.
+            $genero = $_GET['genero'] ?? '';
+
+            // Garante que os parâmetros sejam textos.
+            $busca = is_string($busca)
+                ? trim($busca)
+                : '';
+            $genero = is_string($genero)
+                ? trim($genero)
+                : '';
+
+            // Limita o tamanho dos filtros.
+            $busca = mb_substr($busca, 0, 100);
+            $genero = mb_substr($genero, 0, 100);
+            // Pesquisa os livros no MySQL.
+            $livros = Livro::filtrar($busca, $genero);
+            // Recupera os gêneros disponíveis.
+            $generos = Livro::generosDisponiveis();
+            // Mantém a proteção dos formulários existentes.
             $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-
+            // Envia as informações para a View.
             $this->render('livros/index', [
                 'title' => 'Biblioteca Shelfy',
                 'livros' => $livros,
+                'generos' => $generos,
+                'busca' => $busca,
+                'generoSelecionado' => $genero,
                 'csrf' => $_SESSION['csrf']
             ]);
         }
-        
         public function create(): void {
             // Verifica se o usuário está autenticado.
             if (empty($_SESSION['usuario_id'])) {
@@ -472,6 +494,11 @@
                 $usuarioId,
                 (int) $id
             );
+            // Recupera o tempo já registrado para este livro.
+            $tempoTotal = $leitura
+                ? SessaoLeitura::tempoTotal($usuarioId, (int) $id)
+                : 0;
+
             // Prepara o token de segurança.
             $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
@@ -480,6 +507,7 @@
             'title' => $livro['titulo'],
             'livro' => $livro,
             'leitura' => $leitura,
+            'tempoTotal' => $tempoTotal,
             'csrf' => $_SESSION['csrf']]);
         }
 

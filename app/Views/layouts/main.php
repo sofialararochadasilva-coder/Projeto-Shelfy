@@ -89,10 +89,35 @@ $qtdLeiturasAtivas = $qtdLeiturasAtivas ?? 3;
               <?php endif; ?>
             </a>
           </li>
+          
+          <li>
+            <a href="<?= e(url('estante/concluidos')) ?>"
+               class="shelfy-nav-link">
+              <i class="bi bi-book-half"></i>
+              <span>Concluídos</span>
+            </a>
+          </li>
 
           <li>
-            <a href="<?= BASE_URL ?>/user/perfil"
-               class="shelfy-nav-link <?= str_starts_with($rotaAtual, 'user/perfil') ? 'active' : '' ?>">
+            <a href="<?= e(url('estatisticas/index')) ?>" class="shelfy-nav-link">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Estatísticas</span>
+            </a>
+          </li>
+          <li>
+            <a href="<?= e(url('desafio/historico')) ?>" class="shelfy-nav-link">
+              <i class="bi bi-journal-check"></i>
+              <span>Histórico de desafios</span>
+            </a>
+          </li>
+          <li>
+            <a href="<?= e(url('questionario/index/inicial')) ?>" class="shelfy-nav-link">
+              <i class="bi bi-question-circle"></i>
+              <span>Questionário</span>
+            </a>
+          </li>
+          <li>
+            <a href="<?= e(url('perfil/index')) ?>" class="shelfy-nav-link <?= str_starts_with($rotaAtual, 'user/perfil') ? 'active' : '' ?>">
               <i class="bi bi-person"></i>
               <span>Meu perfil</span>
             </a>

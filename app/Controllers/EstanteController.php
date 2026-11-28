@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Models\Leitura;
 use App\Models\Livro;
+use App\Models\SessaoLeitura;
 
 class EstanteController{
     // Exibe a estante do usuário
@@ -201,6 +202,155 @@ class EstanteController{
         );
         // Responde ao JavaScript.
         echo json_encode(['ok' => true]);
+    }
+    public function registrarTempo(string $id = ''): void{
+        header('Content-Type: application/json; charset=utf-8');
+        // Aceita apenas POST.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Verifica a autenticação.
+        if (empty($_SESSION['usuario_id'])) {
+            http_response_code(401);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Verifica o token CSRF.
+        $token = $_POST['csrf'] ?? null;
+        $tokenSessao = $_SESSION['csrf'] ?? null;
+        if (
+            !is_string($token) ||
+            !is_string($tokenSessao) ||
+            $tokenSessao === '' ||
+            !hash_equals($tokenSessao, $token)
+        ) {
+            http_response_code(403);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Verifica o ID do livro.
+        if (!ctype_digit($id) || (int) $id < 1) {
+            http_response_code(400);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        // Recebe a quantidade de segundos.
+        $valor = $_POST['segundos'] ?? null;
+        if (
+            !is_string($valor) ||
+            !ctype_digit($valor) ||
+            (int) $valor < 1 ||
+            (int) $valor > 10
+        ) {
+            http_response_code(400);
+            echo json_encode(['ok' => false]);
+            return;
+        }
+        $usuarioId = (int) $_SESSION['usuario_id'];
+        $livroId = (int) $id;
+        // Registra o intervalo na tabela sessao_leitura.
+        $salvou = SessaoLeitura::registrarIntervalo(
+            $usuarioId,
+            $livroId,
+            (int) $valor
+        );
+        if (!$salvou) {
+            http_response_code(404);
+        }
+        echo json_encode(['ok' => $salvou]);
+    }
+
+    public function concluir(string $id = ''): void{
+        // Permite apenas requisições POST.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Método não permitido.');
+        }
+
+        // Verifica a autenticação.
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+
+        // Valida o ID do livro.
+        if (!ctype_digit($id) || (int) $id < 1) {
+            http_response_code(400);
+            exit('Livro inválido.');
+        }
+
+        // Verifica o token CSRF.
+        $token = $_POST['csrf'] ?? null;
+        $tokenSessao = $_SESSION['csrf'] ?? null;
+
+        if (
+            !is_string($token) ||
+            !is_string($tokenSessao) ||
+            $tokenSessao === '' ||
+            !hash_equals($tokenSessao, $token)
+        ) {
+            http_response_code(403);
+            exit('Token inválido.');
+        }
+
+        $usuarioId = (int) $_SESSION['usuario_id'];
+        $livroId = (int) $id;
+
+        // Confirma se o livro está na estante do usuário.
+        $leitura = Leitura::buscarPorUsuarioLivro(
+            $usuarioId,
+            $livroId
+        );
+
+        if (!$leitura) {
+            http_response_code(404);
+            exit('Leitura não encontrada.');
+        }
+
+        // Evita concluir novamente.
+        if ($leitura['status'] === 'concluido') {
+            header('Location: ' . url('estante/concluidos'));
+            exit;
+        }
+
+        // Registra a conclusão no MySQL.
+        $salvou = Leitura::concluir(
+            $usuarioId,
+            $livroId
+        );
+
+        if (!$salvou) {
+            http_response_code(500);
+            exit('Não foi possível concluir a leitura.');
+        }
+
+        // Redireciona para os livros concluídos.
+        header('Location: ' . url('estante/concluidos'));
+        exit;
+    }
+
+    public function concluidos(): void{
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+        $usuarioId = (int) $_SESSION['usuario_id'];
+
+        // Recupera os livros da estante.
+        $leituras = Leitura::listarPorUsuario($usuarioId);
+        // Mantém somente os livros concluídos.
+        $concluidos = array_filter(
+            $leituras,
+            function (array $leitura): bool {
+                return $leitura['status'] === 'concluido';
+            }
+        );
+        $this->render('estante/concluidos', [
+            'title' => 'Livros concluídos',
+            'livros' => $concluidos
+        ]);
     }
 
     // Carrega a View no layout
