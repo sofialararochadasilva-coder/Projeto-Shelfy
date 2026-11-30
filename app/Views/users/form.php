@@ -1,4 +1,4 @@
-<div class="container py-5" style="max-width: 600px;">
+<section class="shelfy-auth-card">
 
     <h1 class="mb-3">
         <?= e($title) ?>
@@ -79,9 +79,14 @@
             <?php endif; ?>
         </div>
 
-        <button type="submit" class="btn btn-success w-100">
+        <button type="submit" class="btn btn-shelfy w-100">
             Criar minha conta
         </button>
-
     </form>
-</div>
+    <p class="text-center mt-4 mb-0">
+        Já tem uma conta?
+        <a href="<?= e(url('auth/login')) ?>" class="shelfy-auth-link">
+            Entrar no Shelfy
+        </a>
+    </p>
+</section>

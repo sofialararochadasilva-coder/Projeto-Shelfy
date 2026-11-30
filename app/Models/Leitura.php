@@ -34,10 +34,7 @@ class Leitura {
     }
 
     // Lista os livros da estante do usuário
-    public static function listarPorUsuario(
-        int $usuarioId
-    ): array {
-
+    public static function listarPorUsuario(int $usuarioId): array {
         $sql = "SELECT
                     leitura.id_leitura,
                     leitura.status,
@@ -46,6 +43,7 @@ class Leitura {
                     livro.id_livro,
                     livro.titulo,
                     livro.autor,
+                    livro.genero,
                     livro.capa_url
                 FROM leitura
                 INNER JOIN livro

@@ -38,17 +38,21 @@ $controller = 'App\\Controllers\\'
     . ucfirst($url[0]) . 'Controller';
 
 $method = $url[1] ?? 'index';
-
 $params = array_slice($url, 2);
 
-// Verifica se Controller e método existem
-if (
-    !class_exists($controller) ||
-    !method_exists($controller, $method)
-) {
+// Confere se o Controller existe.
+if (!class_exists($controller)) {
     http_response_code(404);
-    exit('Página não encontrada');
+    exit('Página não encontrada.');
 }
 
-// Executa o método solicitado
-(new $controller())->$method(...$params);
+$instancia = new $controller();
+
+// Confere se o método pode ser chamado.
+if (!is_callable([$instancia, $method])) {
+    http_response_code(404);
+    exit('Página não encontrada.');
+}
+
+// Executa a ação.
+$instancia->$method(...$params);

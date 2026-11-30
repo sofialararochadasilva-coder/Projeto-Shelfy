@@ -8,6 +8,7 @@ use App\Models\Estatistica;
 use App\Models\Desafio;
 use App\Models\Sequencia;
 use App\Models\Sabedoria;
+use App\Models\Leitura;
 
 class HomeController{
     public function index(): void{
@@ -16,9 +17,79 @@ class HomeController{
             header('Location: ' . url('auth/login'));
             exit;
         }
-
         $usuarioId = (int) $_SESSION['usuario_id'];
 
+        // Busca o nome atualizado no banco de dados.
+        $usuario = User::find($usuarioId);
+        $nomeCompleto = trim(
+            (string) ($usuario['nome'] ?? '')
+        );
+
+        // Utiliza somente o primeiro nome.
+        $partesNome = preg_split(
+            '/\s+/u',
+            $nomeCompleto
+        );
+        $primeiroNome = $partesNome[0] ?: 'leitor';
+
+        // Consulta a data e a hora de Guanambi/Bahia.
+        $agora = new \DateTimeImmutable(
+            'now',
+            new \DateTimeZone('America/Bahia')
+        );
+
+        // Seleciona o cumprimento.
+        $hora = (int) $agora->format('G');
+        if ($hora < 12) {
+            $saudacao = 'Bom dia';
+        } elseif ($hora < 18) {
+            $saudacao = 'Boa tarde';
+        } else {
+            $saudacao = 'Boa noite';
+        }
+
+        // Nomes dos dias e meses em português.
+        $diasSemana = [
+            'domingo',
+            'segunda-feira',
+            'terça-feira',
+            'quarta-feira',
+            'quinta-feira',
+            'sexta-feira',
+            'sábado'
+        ];
+
+        $meses = [
+            1 => 'janeiro',
+            2 => 'fevereiro',
+            3 => 'março',
+            4 => 'abril',
+            5 => 'maio',
+            6 => 'junho',
+            7 => 'julho',
+            8 => 'agosto',
+            9 => 'setembro',
+            10 => 'outubro',
+            11 => 'novembro',
+            12 => 'dezembro'
+        ];
+        $dataCabecalho =
+            $diasSemana[(int) $agora->format('w')]
+            . ', '
+            . $agora->format('j')
+            . ' de '
+            . $meses[(int) $agora->format('n')];
+
+        // Recupera os livros da estante.
+        $todasLeituras = Leitura::listarPorUsuario($usuarioId);
+        // Mantém apenas livros ainda não concluídos.
+        $leiturasEmAndamento = array_values(
+            array_filter($todasLeituras,
+                static function (array $leitura): bool {
+                    return $leitura['status'] === 'em_andamento';
+                }
+            )
+        );
         // Recupera as estatísticas do usuário.
         $resumo = Estatistica::resumo($usuarioId);
         // Calcula a sequência de atividade do usuário.
@@ -49,6 +120,10 @@ class HomeController{
             'csrf' => $_SESSION['csrf'],
             'sequencia' => $sequencia,
             'sabedoria' => $sabedoria,
+            'leiturasEmAndamento' => $leiturasEmAndamento,
+            'primeiroNome' => $primeiroNome,
+            'saudacao' => $saudacao,
+            'dataCabecalho' => $dataCabecalho,
         ]);
     }
  

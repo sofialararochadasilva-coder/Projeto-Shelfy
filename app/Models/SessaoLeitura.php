@@ -64,4 +64,73 @@ class SessaoLeitura{
         ]);
         return (int) $stmt->fetchColumn();
     }
+
+    public static function registrarIntervaloSeguro(
+        int $usuarioId,
+        int $livroId,
+        int $segundos,
+        string $chaveEnvio
+    ): bool {
+
+        // Cada intervalo deve ter entre 1 e 10 segundos.
+        if ($segundos < 1 || $segundos > 10) {
+            return false;
+        }
+
+        // A chave deve ter 32 caracteres hexadecimais.
+        if (!preg_match(
+            '/\A[a-f0-9]{32}\z/',
+            $chaveEnvio
+        )) {
+            return false;
+        }
+
+        $pdo = Database::connect();
+
+        // Verifica se a leitura pertence ao usuário.
+        $consulta = $pdo->prepare(
+            "SELECT id_leitura
+            FROM leitura
+            WHERE id_usuario = ?
+            AND id_livro = ?
+            LIMIT 1"
+        );
+        $consulta->execute([$usuarioId, $livroId]);
+        $leituraId = $consulta->fetchColumn();
+        if (!$leituraId) {
+            return false;
+        }
+
+        // Insere o intervalo apenas uma vez.
+        $sql = "INSERT INTO sessao_leitura
+                (
+                    id_leitura,
+                    inicio_em,
+                    fim_em,
+                    duracao_segundos,
+                    status,
+                    chave_envio
+                )
+                VALUES
+                (
+                    ?,
+                    DATE_SUB(NOW(), INTERVAL ? SECOND),
+                    NOW(),
+                    ?,
+                    'finalizada',
+                    ?
+                )
+                ON DUPLICATE KEY UPDATE
+                    chave_envio = chave_envio";
+
+        $stmt = $pdo->prepare($sql);
+
+        return $stmt->execute([
+            (int) $leituraId,
+            $segundos,
+            $segundos,
+            $chaveEnvio
+        ]);
+    }
+
 }

@@ -1,8 +1,18 @@
+<!-- CABEÇALHO DO ACERVO -->
+<header class="shelfy-acervo-cabecalho">
+    <p class="shelfy-acervo-etiqueta">
+        EXPLORE SEU REINO
+    </p>
+    <h1>Biblioteca Shelfy</h1>
+    <p>
+        Histórias para descobrir, mundos para explorar.
+        Encontre sua próxima aventura literária!
+    </p>
+</header>
+
 <div class="container py-5">
     <!-- Formulário de pesquisa do acervo -->
-    <form method="GET"
-        action="<?= e(BASE_URL . '/public/index.php') ?>"
-        class="row g-3 align-items-end mb-4">
+    <form method="GET" action="<?= e(BASE_URL . '/public/index.php') ?>" class="row g-3 align-items-end mb-4 shelfy-acervo-filtros">
         <!-- Mantém a rota no nosso sistema MVC -->
         <input type="hidden" name="url" value="livro/index">
         <!-- Pesquisa por título ou autor -->
@@ -44,72 +54,101 @@
             </a>
         </div>
     </form>
-
     <?php if (empty($livros)): ?>
         <div class="alert alert-info">
-            Nenhum livro encontrado com os filtros informados.
-            <p class="mb-0 mt-2">
-                Tente pesquisar outro título,
-                autor ou gênero literário.
-            </p>
-        </div>
-    <?php endif; ?>
-
-    <h1 class="mb-3">
-        <?= e($title) ?>
-    </h1>
-    <p class="text-muted mb-4">
-        Explore os livros disponíveis no Shelfy!
-    </p>
-    <?php if (empty($livros)): ?>
-        <div class="alert alert-info">
-            Nenhum livro cadastrado ainda.
+            Livro não encontrado.
         </div>
     <?php else: ?>
         <div class="row g-4">
-            <?php foreach ($livros as $livro): ?>
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                <?= e($livro['titulo']) ?>
-                            </h5>
-                            <h6 class="card-subtitle mb-3 text-muted">
-                                <?= e($livro['autor']) ?>
-                            </h6>
-                            <p class="card-text">
-                                <?= e($livro['sinopse']) ?>
-                            </p>
-                            <span class="badge #24483E">
-                                <?= e($livro['genero']) ?>
-                            </span>
-                            <div class="mt-3">
-                                <a href="<?= e(url('livro/ler/' . (int) $livro['id_livro'])) ?>" class="btn 24483E btn-sm"> Ler livro </a>
-                                <a href="<?= e(url('avaliacao/livro/' . (int) $livro['id_livro'])) ?>" class="btn 24483E btn-sm">
-                                    <i class="bi bi-star"></i>
-                                    Avaliações
-                                </a>                                
-                            </div>
-                            <?php if (!empty($_SESSION['usuario_id'])): ?>
-                                <form method="POST" action="<?= e(url('estante/adicionar/' . (int) $livro['id_livro'])) ?>"
-                                    class="mt-2">
-                                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                                    <button type="submit" class="btn btn-outline-success btn-sm">
-                                        Adicionar à minha estante
-                                    </button>
-                                </form>
-                            <?php endif; ?>
-                            <?php if (($_SESSION['usuario_tipo'] ?? '') === 'admin'): ?>
-                                <div class="mt-3">
-                                    <a class="btn btn-outline-danger btn-sm" href="<?= e(url( 'livro/confirmDelete/' . (int) $livro['id_livro'])) ?>">
-                                        Excluir livro
-                                    </a>
-                                </div>
-                            <?php endif; ?>
+                <div class="col-md-4">              
+                    <section class="shelfy-acervo-listagem">
+                        <div class="shelfy-acervo-listagem-topo">
+                            <h2>Livros do reino</h2>
+                            <span><?= count($livros) ?> livros encontrados</span>
                         </div>
-                    </div>
+                        <?php if (empty($livros)): ?>
+                            <p>Nenhum livro encontrado.</p>
+                        <?php else: ?>
+                            <div class="shelfy-acervo-grid">
+                                <?php foreach ($livros as $livro): ?>
+                                    <?php $id = (int) $livro['id_livro']; $capa = $livro['capa_url'] ?? '';
+                                    $temCapa = filter_var($capa, FILTER_VALIDATE_URL)
+                                        && in_array(
+                                            strtolower((string) parse_url($capa, PHP_URL_SCHEME)),
+                                            ['http', 'https'],
+                                            true
+                                        );
+                                    ?>
+                                    <article class="shelfy-acervo-card">
+                                        <!-- Capa -->
+                                        <div class="shelfy-acervo-capa">
+                                            <?php if ($temCapa): ?>
+                                                <img src="<?= e($capa) ?>"
+                                                    alt="Capa do livro"
+                                                    loading="lazy">
+
+                                            <?php else: ?>
+                                                <div class="shelfy-acervo-capa-generica">
+                                                    <small><?= e($livro['genero']) ?></small>
+                                                    <span class="shelfy-acervo-simbolo">✦</span>
+                                                    <strong><?= e($livro['titulo']) ?></strong>
+                                                    <small><?= e($livro['autor']) ?></small>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                        <!-- Informações -->
+                                        <div class="shelfy-acervo-info">
+                                            <span class="shelfy-acervo-genero">
+                                                <?= e($livro['genero']) ?>
+                                            </span>
+                                            <h3><?= e($livro['titulo']) ?></h3>
+                                            <p class="shelfy-acervo-autor">
+                                                <?= e($livro['autor']) ?>
+                                            </p>
+                                            <p class="shelfy-acervo-sinopse">
+                                                <?= e($livro['sinopse']) ?>
+                                            </p>
+                                            <!-- Botões -->
+                                            <div class="shelfy-acervo-acoes">
+                                                <a href="<?= e(url('livro/ler/' . $id)) ?>"
+                                                class="btn btn-shelfy shelfy-acervo-botao">
+                                                    Ler livro
+                                                </a>
+                                                <a href="<?= e(url('avaliacao/livro/' . $id)) ?>"
+                                                class="btn btn-outline-shelfy shelfy-acervo-botao">
+                                                    Avaliações
+                                                </a>
+                                                <?php if (isset($_SESSION['usuario_id'])): ?>
+                                                    <form method="POST"
+                                                        action="<?= e(url('estante/adicionar/' . $id)) ?>"
+                                                        class="shelfy-acervo-estante">
+                                                        <input type="hidden" name="csrf"
+                                                            value="<?= e($csrf) ?>">
+                                                        <button class="btn btn-outline-shelfy"
+                                                                type="submit">
+                                                            Adicionar à minha estante
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
+                                            </div>
+                                            <!-- Opções do administrador -->
+                                            <?php if (($_SESSION['usuario_tipo'] ?? '') === 'admin'): ?>
+                                                <div class="shelfy-acervo-admin">
+                                                    <a href="<?= e(url('livro/edit/' . $id)) ?>">
+                                                        Editar
+                                                    </a>
+                                                    <a href="<?= e(url('livro/confirmDelete/' . $id)) ?>">
+                                                        Excluir
+                                                    </a>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </section>
                 </div>
-            <?php endforeach; ?>
         </div>
     <?php endif; ?>
 </div>

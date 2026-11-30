@@ -203,63 +203,92 @@ class EstanteController{
         // Responde ao JavaScript.
         echo json_encode(['ok' => true]);
     }
-    public function registrarTempo(string $id = ''): void{
+
+    public function registrarTempo(string $id): void{
         header('Content-Type: application/json; charset=utf-8');
-        // Aceita apenas POST.
+        $responder = static function (
+            int $codigo,
+            bool $ok,
+            string $mensagem = ''
+        ): void {
+            http_response_code($codigo);
+
+            echo json_encode([
+                'ok' => $ok,
+                'mensagem' => $mensagem
+            ]);
+
+            exit;
+        };
+
+        // Somente POST.
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo json_encode(['ok' => false]);
-            return;
+            $responder(405, false, 'Método inválido.');
         }
-        // Verifica a autenticação.
+
+        // Somente usuários autenticados.
         if (empty($_SESSION['usuario_id'])) {
-            http_response_code(401);
-            echo json_encode(['ok' => false]);
-            return;
+            $responder(401, false, 'Faça login.');
         }
-        // Verifica o token CSRF.
+
+        // Confere o CSRF.
         $token = $_POST['csrf'] ?? null;
         $tokenSessao = $_SESSION['csrf'] ?? null;
+
         if (
             !is_string($token) ||
             !is_string($tokenSessao) ||
             $tokenSessao === '' ||
             !hash_equals($tokenSessao, $token)
         ) {
-            http_response_code(403);
-            echo json_encode(['ok' => false]);
-            return;
+            $responder(403, false, 'Token inválido.');
         }
-        // Verifica o ID do livro.
+
+        // Valida o livro.
         if (!ctype_digit($id) || (int) $id < 1) {
-            http_response_code(400);
-            echo json_encode(['ok' => false]);
-            return;
+            $responder(400, false, 'Livro inválido.');
         }
-        // Recebe a quantidade de segundos.
-        $valor = $_POST['segundos'] ?? null;
-        if (
-            !is_string($valor) ||
-            !ctype_digit($valor) ||
-            (int) $valor < 1 ||
-            (int) $valor > 10
-        ) {
-            http_response_code(400);
-            echo json_encode(['ok' => false]);
-            return;
-        }
-        $usuarioId = (int) $_SESSION['usuario_id'];
-        $livroId = (int) $id;
-        // Registra o intervalo na tabela sessao_leitura.
-        $salvou = SessaoLeitura::registrarIntervalo(
-            $usuarioId,
-            $livroId,
-            (int) $valor
+
+        // Valida o intervalo: 1 a 10 segundos.
+        $segundos = filter_var(
+            $_POST['segundos'] ?? null,
+            FILTER_VALIDATE_INT,
+            [
+                'options' => [
+                    'min_range' => 1,
+                    'max_range' => 10
+                ]
+            ]
         );
-        if (!$salvou) {
-            http_response_code(404);
+
+        if ($segundos === false) {
+            $responder(422, false, 'Tempo inválido.');
         }
-        echo json_encode(['ok' => $salvou]);
+
+        // Identificador único de cada intervalo.
+        $chave = $_POST['chave_envio'] ?? null;
+
+        if (
+            !is_string($chave) ||
+            !preg_match('/\A[a-f0-9]{32}\z/', $chave)
+        ) {
+            $responder(422, false, 'Chave inválida.');
+        }
+        $salvou = \App\Models\SessaoLeitura::registrarIntervaloSeguro(
+            (int) $_SESSION['usuario_id'],
+            (int) $id,
+            $segundos,
+            $chave
+        );
+
+        if (!$salvou) {
+            $responder(
+                422,
+                false,
+                'Leitura não encontrada ou não autorizada.'
+            );
+        }
+        $responder(200, true, 'Intervalo registrado.');
     }
 
     public function concluir(string $id = ''): void{

@@ -34,7 +34,7 @@ class User{
     // Busca os dados necessários para o login.
     public static function findByEmail(string $email): ?array{
         $stmt = Database::connect()->prepare(
-            'SELECT id_usuario, nome, email, senha_hash, tipo
+            'SELECT id_usuario, nome, email, senha_hash, tipo, foto_perfil
              FROM usuario WHERE email = ?'
         );
         $stmt->execute([$email]);

@@ -35,7 +35,8 @@ $leitura = $leitura ?? null;
         ?>"
         data-pode-salvar="<?= $leitura ? '1' : '0' ?>" style="max-height: 65vh; overflow-y: auto;"
         data-url-tempo="<?= e(url('estante/registrarTempo/' . (int) $livro['id_livro'])) ?>"
-        data-tempo-total="<?= (int) ($tempoTotal ?? 0) ?>">
+        data-tempo-total="<?= (int) ($tempoTotal ?? 0) ?>"
+        data-usuario-id="<?= (int) $_SESSION['usuario_id'] ?>">
         <div class="card-body p-4 p-md-5">
             <div style=" font-family: Georgia, serif; font-size: 19px; line-height: 1.9; white-space: pre-wrap;">
                 <?= e($livro['texto_livro']) ?>
@@ -63,6 +64,18 @@ $leitura = $leitura ?? null;
             <p id="status-cronometro" class="text-muted">
                 Preparando cronômetro...
             </p>
+
+            <div class="d-flex gap-2 flex-wrap mt-2">
+                <button type="button" id="pausar-leitura" class="btn btn-sm" style=" border: 1px solid #24483E; color: #24483E;">
+                    Pausar leitura
+                </button>
+
+                <button type="button" id="retomar-leitura" class="btn btn-sm" style=" background-color: #24483E; color: #FFFFFF;" hidden>
+                    Ainda estou lendo
+                </button>
+
+            </div>
+
         </div>
     </div>
 

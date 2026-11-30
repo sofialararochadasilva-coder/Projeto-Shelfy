@@ -10,7 +10,8 @@ CREATE TABLE usuario (
     email VARCHAR(150) NOT NULL UNIQUE,
     senha_hash VARCHAR(255) NOT NULL,
     tipo VARCHAR(20) NOT NULL DEFAULT 'leitor',
-    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    foto_perfil VARCHAR(255) NULL
 );
 
 CREATE TABLE livro (
@@ -45,6 +46,7 @@ CREATE TABLE leitura (
     UNIQUE (id_usuario, id_livro)
 );
 
+
 CREATE TABLE sessao_leitura (
     id_sessao_leitura INT AUTO_INCREMENT PRIMARY KEY,
     id_leitura INT NOT NULL,
@@ -52,7 +54,8 @@ CREATE TABLE sessao_leitura (
     fim_em DATETIME NULL,
     duracao_segundos INT NOT NULL DEFAULT 0,
     status VARCHAR(20) NOT NULL DEFAULT 'ativa',
-
+    chave_envio CHAR(32) NULL,
+    UNIQUE KEY uq_sessao_chave_envio (chave_envio),
     FOREIGN KEY (id_leitura)
         REFERENCES leitura(id_leitura)
         ON DELETE CASCADE

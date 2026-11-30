@@ -67,24 +67,22 @@
             $_SESSION['usuario_id'] = $usuario['id_usuario'];
             $_SESSION['usuario_nome'] = $usuario['nome'];
             $_SESSION['usuario_tipo'] = $usuario['tipo'];
+            $_SESSION['usuario_foto'] = $usuario['foto_perfil'] ?? null;
 
-            header('Location: ' . url('auth/painel'));
+            header('Location: ' . url('home/index'));
             exit;
         }
 
         // Página protegida
-        public function painel(): void
-        {
+
+        public function painel(): void{
             if (empty($_SESSION['usuario_id'])) {
                 header('Location: ' . url('auth/login'));
                 exit;
             }
 
-            $this->render('auth/painel', [
-                'title' => 'Meu painel',
-                'nome' => $_SESSION['usuario_nome'],
-                'csrf' => $this->csrfToken(),
-            ]);
+            header('Location: ' . url('home/index'));
+            exit;
         }
 
         // Encerra a sessão
@@ -143,11 +141,8 @@
             );
 
             $vars = $data + ['content' => $content];
-
-            echo $renderFile(
-                $base . 'layouts/main.php',
-                $vars
-            );
+            $layout = $view === 'auth/login'? 'auth': 'main';
+            echo $renderFile($base . 'layouts/' . $layout . '.php', $vars);
         }
     }
 ?>

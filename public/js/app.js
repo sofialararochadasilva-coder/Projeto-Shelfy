@@ -21,13 +21,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function abrirMenu() {
         if (sidebar && backdrop) {
             sidebar.classList.add('aberta');
+            if (btnAbrir) btnAbrir.setAttribute('aria-expanded', 'true');
             backdrop.classList.add('show');
         }
     }
 
     function fecharMenu() {
         if (sidebar && backdrop) {
-            sidebar.classList.remove('aberta');
+            if (btnAbrir) btnAbrir.setAttribute('aria-expanded', 'false');
             backdrop.classList.remove('show');
         }
     }

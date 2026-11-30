@@ -6,16 +6,15 @@ use App\Validators\UserValidator;
 
 class UserController
 {
-    public function index(): void
-    {
-	
+    public function index(): void{
+        $this->exigirAdmin();
         $this->render('users/index', [
             'title' => 'Usuários',
             'users' => User::all(),
         ]);
     }
-    public function show(string $id = ''): void
-    {
+    public function show(string $id = ''): void{
+        $this->exigirAdmin();
         $user =  User::find((int) $id);
         if (!$user) {
             http_response_code(404);
@@ -95,19 +94,29 @@ class UserController
             return;
         }
 
-        // Cadastra o usuário no MySQL.
-        User::create(
+
+        // Cadastra o usuário e recebe seu ID.
+        $novoId = User::create(
             $input['name'],
             $input['email'],
             $input['password']
         );
 
-        // Guarda a mensagem de sucesso na sessão.
-        $_SESSION['cadastro_sucesso'] = true;
+        // Inicia a sessão do novo usuário.
+        session_regenerate_id(true);
 
-        // Volta ao formulário.
-        header('Location: ' . url('user/create'));
+        $_SESSION['usuario_id'] = $novoId;
+        $_SESSION['usuario_nome'] = $input['name'];
+        $_SESSION['usuario_tipo'] = 'leitor';
+        $_SESSION['usuario_foto'] = null;
+
+        // Renova o token de segurança.
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+
+        // Abre a página inicial.
+        header('Location: ' . url('home/index'));
         exit;
+
     }
 
     private function csrfToken(): string
@@ -138,6 +147,19 @@ class UserController
 
         $content = $renderFile($base . $view . '.php', $data);
         $vars = $data + ['content' => $content];
-        echo $renderFile($base . 'layouts/main.php', $vars);
+        $layout = $view === 'users/form'? 'auth' : 'main';
+        echo $renderFile($base . 'layouts/' . $layout . '.php', $vars);
+    }
+
+    private function exigirAdmin(): void{
+        if (empty($_SESSION['usuario_id'])) {
+            header('Location: ' . url('auth/login'));
+            exit;
+        }
+
+        if (($_SESSION['usuario_tipo'] ?? '') !== 'admin') {
+            http_response_code(403);
+            exit('Acesso restrito aos administradores.');
+        }
     }
 }

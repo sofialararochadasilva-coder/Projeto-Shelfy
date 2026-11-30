@@ -1,23 +1,69 @@
-<!-- Indicador da sequência de atividade -->
-<div class="d-flex
-            justify-content-start
-            justify-content-md-end
-            mb-4">
-    <div class="bg-white border rounded-pill px-3 py-2">
-        <span aria-hidden="true"></span>
-        <strong>
-            <?= (int) $sequencia['dias'] ?>
-        </strong>
-        <?= (int) $sequencia['dias'] === 1
-            ? 'dia'
-            : 'dias' ?> de sequência
-        <small class="d-block text-muted">
-            <?= $sequencia['atividade_hoje']
-                ? 'Atividade de hoje registrada!'
-                : 'Faça uma atividade hoje para continuar.' ?>
-        </small>
+<!-- CABEÇALHO DA PÁGINA INICIAL -->
+<header class="shelfy-home-header">
+    <!-- Saudação -->
+    <div class="shelfy-home-welcome">
+        <p class="shelfy-home-date">
+            <?= e($dataCabecalho) ?>
+        </p>
+        <h1>
+            <?= e($saudacao) ?>,
+            <?= e($primeiroNome) ?>.
+        </h1>
     </div>
-</div>
+
+    <!-- Sequência e notificações -->
+    <div class="shelfy-home-actions">
+        <!-- Sequência de atividade -->
+        <div class="shelfy-home-streak" title="<?= $sequencia['atividade_hoje'] ? 'Atividade de hoje registrada' : 'Faça uma atividade hoje' ?>">
+            <span class="shelfy-streak-number">
+                <?= (int) $sequencia['dias'] ?>
+            </span>
+            <span>
+                <?= (int) $sequencia['dias'] === 1
+                    ? 'dia'
+                    : 'dias' ?>
+                de sequência
+            </span>
+        </div>
+
+        <!-- Painel de notificações -->
+        <details class="shelfy-home-notifications">
+            <summary class="shelfy-notification-button" aria-label="Ver notificações" title="Notificações">
+                <i class="bi bi-bell"></i>
+                <?php if ( $desafio && !$respostaDesafio): ?>
+                    <span
+                        class="shelfy-notification-dot"
+                        aria-hidden="true"
+                    ></span>
+                <?php endif; ?>
+            </summary>
+            <div class="shelfy-notification-panel">
+                <strong>Notificações</strong>
+                <?php if ( $desafio && !$respostaDesafio): ?>
+                    <p>
+                        Você tem um desafio diário
+                        disponível!
+                    </p>
+                    <a href="#desafio-do-dia">
+                        Responder desafio
+                    </a>
+                <?php elseif ($desafio): ?>
+                    <p>
+                        Você já respondeu ao
+                        desafio de hoje.
+                    </p>
+                    <a href="<?= e(url('desafio/historico')) ?>">
+                        Ver meu histórico
+                    </a>
+                <?php else: ?>
+                    <p>
+                        Nenhum novo aviso hoje.
+                    </p>
+                <?php endif; ?>
+            </div>
+        </details>
+    </div>
+</header>
 
 <section class="row g-3 g-lg-4 mb-4">
     <!-- Card principal do castelo -->
@@ -112,7 +158,109 @@
     </div>
 </section>
 
-<section class="row g-4 mb-4">
+<!-- CONTINUE LENDO -->
+<section class="shelfy-continue mb-4">
+    <div class="shelfy-continue-header">
+        <div>
+            <p class="shelfy-continue-subtitle">
+                CONTINUE SUA JORNADA
+            </p>
+            <h2>Leituras em andamento</h2>
+        </div>
+        <?php if (!empty($leiturasEmAndamento)): ?>
+            <div class="shelfy-carousel-controls">
+                <button type="button" class="shelfy-carousel-arrow" data-direcao="-1" aria-label="Ver livros anteriores">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <button type="button" class="shelfy-carousel-arrow" data-direcao="1" aria-label="Ver próximos livros">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php if (empty($leiturasEmAndamento)): ?>
+        <div class="shelfy-continue-empty">
+            <p>
+                Você ainda não possui livros em andamento.
+            </p>
+            <a href="<?= e(url('livro/index')) ?>">
+                Explorar o acervo
+            </a>
+        </div>
+    <?php else: ?>
+        <div id="carrossel-leituras" class="shelfy-carousel-track" tabindex="0" aria-label="Livros em andamento">
+            <?php foreach ($leiturasEmAndamento as $leitura): ?>
+                <?php
+                $percentual = min(99,max(0, (int) round((int) ($leitura['posicao_texto'] ?? 0)/ 100)));
+                $capa = trim((string) ($leitura['capa_url'] ?? ''));
+                $capaValida = filter_var(
+                    $capa,
+                    FILTER_VALIDATE_URL
+                ) && in_array(
+                    strtolower(
+                        (string) parse_url(
+                            $capa,
+                            PHP_URL_SCHEME
+                        )
+                    ),
+                    ['http', 'https'],
+                    true
+                );
+                ?>
+                <article class="shelfy-reading-card">
+                    <!-- Capa -->
+                    <div class="shelfy-reading-cover">
+                        <?php if ($capaValida): ?>
+                            <img src="<?= e($capa) ?>" alt="Capa de <?= e($leitura['titulo']) ?>" loading="lazy">
+                        <?php else: ?>
+                            <div class="shelfy-cover-fallback">
+                                <small>
+                                    <?= e($leitura['genero']) ?>
+                                </small>
+                                <strong>
+                                    <?= e($leitura['titulo']) ?>
+                                </strong>
+                                <span>✦</span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <!-- Informações -->
+                    <div class="shelfy-reading-info">
+                        <span class="shelfy-reading-genre">
+                            <?= e($leitura['genero']) ?>
+                        </span>
+                        <h3 class="shelfy-reading-title">
+                            <?= e($leitura['titulo']) ?>
+                        </h3>
+                        <p class="shelfy-reading-author">
+                            <?= e($leitura['autor']) ?>
+                        </p>
+                        <div class="shelfy-reading-bottom">
+                            <div class="shelfy-reading-percentage">
+                                <span>Seu progresso</span>
+                                <strong>
+                                    <?= $percentual ?>%
+                                </strong>
+                            </div>
+                            <div class="shelfy-reading-progress">
+                                <div
+                                    style="width: <?= $percentual ?>%"
+                                ></div>
+                            </div>
+                            <a href="<?= e(url('livro/ler/' . (int) $leitura['id_livro'])) ?>" class="shelfy-reading-link">
+                                Continuar leitura
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
+
+<section id="desafio-do-dia" class="row g-4 mb-4">
     <div class="col-12 col-lg-5 ms-lg-auto">
         <div class="card shadow-sm h-100">
             <div class="card-body p-4">
@@ -220,3 +368,6 @@
         </div>
     </div>
 </section>
+
+<script src="<?= e(asset('js/carrossel-home.js')) ?>" defer>
+</script>

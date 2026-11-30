@@ -27,18 +27,14 @@ class UserValidator
 
         // 3. Validar a senha
         $password = $input['password'] ?? '';
-
-        if (!is_string($password) || strlen($password) < 8) {
-            $errors['password'] = 'A senha deve ter pelo menos 8 caracteres.';
+        if (
+            !is_string($password) ||
+            strlen($password) < 8 ||
+            strlen($password) > 72
+        ) {
+            $errors['password'] =
+                'A senha deve ter pelo menos 8 caracteres e no máximo 72 bytes.';
         }
-
-        // 4. Confirmar a senha
-        $confirmPassword = $input['confirm_password'] ?? '';
-
-        if (!is_string($confirmPassword) || $confirmPassword !== $password) {
-            $errors['confirm_password'] = 'As senhas não coincidem.';
-        }
-
         return $errors;
     }
 }

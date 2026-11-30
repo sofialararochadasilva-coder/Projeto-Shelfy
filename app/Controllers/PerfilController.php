@@ -59,10 +59,7 @@ class PerfilController{
         }
 
         // Valida o e-mail.
-        if (
-            mb_strlen($email) > 150 ||
-            !filter_var($email, FILTER_VALIDATE_EMAIL)
-        ) {
+        if (mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->voltar(
                 'erro',
                 'Informe um e-mail válido.',
@@ -102,6 +99,7 @@ class PerfilController{
             'sucesso',
             'Informações atualizadas com sucesso!'
         );
+        $_SESSION['usuario_nome'] = $nome;
     }
 
     // Permite alterar a senha.
@@ -251,6 +249,7 @@ class PerfilController{
         try {
             // Atualiza o banco de dados.
             User::atualizarFoto($usuarioId, $nomeArquivo);
+            $_SESSION['usuario_foto'] = $nomeArquivo;
         } catch (\Throwable $erro) {
             // Evita deixar a nova foto órfã.
             unlink($destino);

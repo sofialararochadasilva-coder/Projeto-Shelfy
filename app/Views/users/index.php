@@ -5,8 +5,8 @@
 <ul class="lista">
 <?php foreach ($users as $u): ?>
     <li>
-        <a href="<?= e(url('user/show/' . (int) $u['id'])) ?>">
-            <?= e($u['name']) ?>
+        <a href="<?= e(url('user/show/' . (int) $u['id_usuario'])) ?>">
+            <?= e($u['nome']) ?>
         </a>
         (<?= e($u['email']) ?>)
     </li>
