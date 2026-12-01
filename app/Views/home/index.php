@@ -90,17 +90,8 @@
 
                 <!-- Área reservada à imagem -->
                 <div class="col-12 col-md-5">
-                    <div class="h-100 p-4 bg-light
-                                d-flex align-items-center
-                                justify-content-center">
-                        <div class="text-center">
-                            <p class="mb-1">
-                                Visual do castelo
-                            </p>
-                            <small class="text-muted">
-                                <?= e($castelo['visual']) ?>
-                            </small>
-                        </div>
+                    <div class="shelfy-castelo-visual">
+                        <img src="<?= e(asset('img/castelos/' . $castelo['visual'] . '.png')) ?>" alt="<?= e($castelo['nome']) ?>" class="shelfy-castelo-img">
                     </div>
                 </div>
             </div>

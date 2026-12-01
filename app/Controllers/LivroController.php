@@ -225,6 +225,17 @@
                 http_response_code(404);
                 exit('Livro não encontrado.');
             }
+            if (!empty($livro['pdf_arquivo'])) {
+                header('Location: ' . url('pdf/ler/' . (int) $id));
+                exit;
+            }
+            // Se for PDF, abre o leitor de PDF.
+            if (!empty($livro['pdf_arquivo'])) {
+                header(
+                    'Location: ' . url('pdf/ler/' . (int) $id)
+                );
+                exit;
+            }
 
             // Prepara o token CSRF
             if (empty($_SESSION['csrf'])) {
@@ -465,50 +476,59 @@
         }
 
 
-        public function ler(string $id = ''): void {
-            // Verifica se existe um usuário autenticado
+
+        public function ler(string $id = ''): void{
+            // 1. Verifica se o usuário está conectado.
             if (empty($_SESSION['usuario_id'])) {
                 header('Location: ' . url('auth/login'));
                 exit;
             }
 
-            // Verifica se o ID informado é válido
+            // 2. Verifica se o ID do livro é válido.
             if (!ctype_digit($id) || (int) $id < 1) {
                 http_response_code(400);
                 exit('ID do livro inválido.');
             }
 
-            // Busca o livro no banco de dados
+            // 3. Busca o livro no banco de dados.
             $livro = Livro::find((int) $id);
 
-            // Verifica se o livro existe
             if (!$livro) {
                 http_response_code(404);
                 exit('Livro não encontrado.');
             }
 
-            // Identifica o usuário conectado.
+            // 4. Se for um PDF, abre o leitor de PDF.
+            if (!empty($livro['pdf_arquivo'])) {
+                header('Location: ' . url('pdf/ler/' . (int) $id));
+                exit;
+            }
+
+            // 5. Se não for PDF, continua no leitor de texto.
             $usuarioId = (int) $_SESSION['usuario_id'];
-            // Busca a posição salva na estante.
+
+            // Busca a posição de leitura salva.
             $leitura = Leitura::buscarPorUsuarioLivro(
                 $usuarioId,
                 (int) $id
             );
-            // Recupera o tempo já registrado para este livro.
+
+            // Recupera o tempo de leitura.
             $tempoTotal = $leitura
                 ? SessaoLeitura::tempoTotal($usuarioId, (int) $id)
                 : 0;
 
-            // Prepara o token de segurança.
+            // Cria o token de segurança.
             $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
-            // Envia os dados para a View
-        $this->render('livros/ler', [
-            'title' => $livro['titulo'],
-            'livro' => $livro,
-            'leitura' => $leitura,
-            'tempoTotal' => $tempoTotal,
-            'csrf' => $_SESSION['csrf']]);
+            // Abre a página de leitura tradicional.
+            $this->render('livros/ler', [
+                'title' => $livro['titulo'],
+                'livro' => $livro,
+                'leitura' => $leitura,
+                'tempoTotal' => $tempoTotal,
+                'csrf' => $_SESSION['csrf']
+            ]);
         }
 
         // Carrega uma View dentro do layout principal

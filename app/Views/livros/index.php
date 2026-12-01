@@ -10,6 +10,19 @@
     </p>
 </header>
 
+<?php if (($_SESSION['usuario_tipo'] ?? '') === 'admin'): ?>
+
+    <a href="<?= e(url('pdf/create')) ?>"
+       class="btn mb-3"
+       style="background: #24483E; color: white;">
+
+        <i class="bi bi-file-earmark-pdf"></i>
+        Cadastrar PDF
+
+    </a>
+
+<?php endif; ?>
+
 <div class="container py-5">
     <!-- Formulário de pesquisa do acervo -->
     <form method="GET" action="<?= e(BASE_URL . '/public/index.php') ?>" class="row g-3 align-items-end mb-4 shelfy-acervo-filtros">

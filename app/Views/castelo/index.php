@@ -32,10 +32,10 @@ function formatarTempoCastelo(int $segundos): string{
                     ) ?>
                 </strong>
             </p>
-            <p>
-                Etapa visual:
-                <?= e($castelo['visual']) ?>
-            </p>
+            <!-- Imagem do castelo atual -->
+            <div class="shelfy-castelo-visual">
+                <img src="<?= e(asset('img/castelos/' . $castelo['visual'] . '.png')) ?>" alt="<?= e($castelo['nome']) ?>" class="shelfy-castelo-img">
+            </div>
             <div class="progress mb-3">
                 <div
                     class="progress-bar bg-success"
@@ -60,7 +60,7 @@ function formatarTempoCastelo(int $segundos): string{
                     ) ?>
                 </p>
             <?php else: ?>
-                <p class="text-success">
+                <p class="bnt_shelfy">
                     Você alcançou o nível máximo!
                 </p>
             <?php endif; ?>
