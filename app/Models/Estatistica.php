@@ -82,4 +82,32 @@ class Estatistica{
         $stmt->execute([$usuarioId]);
         return $stmt->fetchAll();
     }
+
+    public static function tempoSemana(int $usuarioId): array{
+        $sql = "SELECT
+                    WEEKDAY(s.fim_em) AS dia,
+                    SUM(s.duracao_segundos) AS segundos
+                FROM sessao_leitura s
+                INNER JOIN leitura l
+                    ON l.id_leitura = s.id_leitura
+                WHERE l.id_usuario = ?
+                AND s.status = 'finalizada'
+                AND s.fim_em >= DATE_SUB(
+                    CURDATE(),
+                    INTERVAL WEEKDAY(CURDATE()) DAY
+                )
+                AND s.fim_em < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+                GROUP BY WEEKDAY(s.fim_em)";
+
+        $stmt = Database::connect()->prepare($sql);
+        $stmt->execute([$usuarioId]);
+
+        // Começa com os sete dias zerados.
+        $semana = array_fill(0, 7, 0);
+        foreach ($stmt->fetchAll() as $linha) {
+            $semana[(int) $linha['dia']] =
+                (int) $linha['segundos'];
+        }
+        return $semana;
+    }
 }

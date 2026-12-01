@@ -1,6 +1,7 @@
 <?php
     namespace App\Controllers;
     use App\Models\User;
+    use App\Models\QuestionarioHabitos;
 
     class AuthController {
         // Exibe o formulário de login
@@ -69,7 +70,19 @@
             $_SESSION['usuario_tipo'] = $usuario['tipo'];
             $_SESSION['usuario_foto'] = $usuario['foto_perfil'] ?? null;
 
-            header('Location: ' . url('home/index'));
+
+            // Verifica se o usuário já respondeu ao questionário inicial.
+            $questionario = QuestionarioHabitos::buscar(
+                (int) $usuario['id_usuario'],
+                'inicial'
+            );
+            if (!$questionario) {
+                // Primeiro acesso ou questionário pendente.
+                header('Location: ' . url('questionario/index/inicial'));
+            } else {
+                // Usuário que já respondeu.
+                header('Location: ' . url('home/index'));
+            }
             exit;
         }
 

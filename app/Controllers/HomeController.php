@@ -92,6 +92,7 @@ class HomeController{
         );
         // Recupera as estatísticas do usuário.
         $resumo = Estatistica::resumo($usuarioId);
+        $tempoSemana = Estatistica::tempoSemana($usuarioId);
         // Calcula a sequência de atividade do usuário.
         $sequencia = Sequencia::calcular($usuarioId);
         // Calcula os pontos de sabedoria do leitor.
@@ -124,6 +125,7 @@ class HomeController{
             'primeiroNome' => $primeiroNome,
             'saudacao' => $saudacao,
             'dataCabecalho' => $dataCabecalho,
+            'tempoSemana' => $tempoSemana,
         ]);
     }
  

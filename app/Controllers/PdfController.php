@@ -3,6 +3,8 @@ namespace App\Controllers;
 
 use App\Models\Livro;
 use App\Models\LivroPdf;
+use App\Models\Leitura;
+use App\Models\SessaoLeitura;
 
 class PdfController{
     // Mostra o formulário de cadastro.
@@ -77,9 +79,9 @@ class PdfController{
         // Verifica o gênero.
         $generos = [
             'Romance',
-            'Fantasia',
+            'Sociológico',
             'Conto',
-            'Ficção',
+            'Filosófico',
             'Poesia',
             'Outros'
         ];
@@ -220,14 +222,35 @@ class PdfController{
     }
 
     // Abre a página do leitor de PDF.
+
     public function ler(string $id = ''): void{
         $this->exigirLogin();
 
+        // Busca o livro em PDF.
         $livro = $this->buscarPdf($id);
+        $usuarioId = (int) $_SESSION['usuario_id'];
+        $livroId = (int) $livro['id_livro'];
+
+        // Verifica se o livro está na estante.
+        $leitura = Leitura::buscarPorUsuarioLivro(
+            $usuarioId,
+            $livroId
+        );
+
+        // Recupera o tempo já registrado.
+        $tempoTotal = $leitura
+            ? SessaoLeitura::tempoTotal($usuarioId, $livroId)
+            : 0;
+
+        // Token de segurança para salvar o tempo.
+        $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
         $this->render('pdf/ler', [
             'title' => $livro['titulo'],
-            'livro' => $livro
+            'livro' => $livro,
+            'leitura' => $leitura,
+            'tempoTotal' => $tempoTotal,
+            'csrf' => $_SESSION['csrf']
         ]);
     }
 

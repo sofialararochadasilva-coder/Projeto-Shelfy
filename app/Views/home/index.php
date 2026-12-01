@@ -252,7 +252,56 @@
 </section>
 
 <section id="desafio-do-dia" class="row g-4 mb-4">
-    <div class="col-12 col-lg-5 ms-lg-auto">
+    <?php
+    $diasGrafico = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    $totalSemana = array_sum($tempoSemana);
+    $maiorDia = max($tempoSemana);
+    ?>
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body p-4">
+                <p class="grafico-etiqueta">
+                    SEU RITMO
+                </p>
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <h3 class="grafico-titulo">
+                        Tempo de leitura
+                    </h3>
+                    <span class="grafico-periodo">
+                        Esta semana
+                    </span>
+                </div>
+                <h2 class="grafico-total">
+                    <?= intdiv($totalSemana, 3600) ?>h
+                    <?= intdiv($totalSemana % 3600, 60) ?>min
+                </h2>
+                <div class="grafico-semana">
+                    <?php foreach ($tempoSemana as $dia => $segundos): ?>
+                        <?php
+                        $altura = $segundos > 0
+                            ? max(5, round(
+                                $segundos / max(1, $maiorDia) * 100
+                            ))
+                            : 0;
+                        $destaque = (
+                            $segundos > 0 &&
+                            $segundos === $maiorDia
+                        );
+                        ?>
+                        <div class="grafico-dia">
+                            <div class="grafico-trilha">
+                                <div class="grafico-barra <?= $destaque ? 'destaque' : '' ?>" style="height: <?= $altura ?>%;" title="<?= (int) round($segundos / 60) ?> minutos"></div>
+                            </div>
+                            <span>
+                                <?= $diasGrafico[$dia] ?>
+                            </span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
         <div class="card shadow-sm h-100">
             <div class="card-body p-4">
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">

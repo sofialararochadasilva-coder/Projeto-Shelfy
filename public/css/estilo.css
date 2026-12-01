@@ -1426,6 +1426,299 @@ h1, h2, h3, .titulo-serif {
     padding: 20px;
 }
 
+/* =====================================
+   SALA DE LEITURA PDF - SHELFY
+===================================== */
+
+.shelfy-pdf-pagina {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+}
+
+/* Navegação superior */
+
+.shelfy-pdf-navegacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.shelfy-pdf-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #24483E;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.shelfy-pdf-voltar:hover {
+    color: #B86F50;
+}
+
+.shelfy-pdf-caminho {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #9C9383;
+}
+
+/* Cabeçalho */
+
+.shelfy-pdf-cabecalho {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding-bottom: 25px;
+    margin-bottom: 25px;
+
+    border-bottom: 1px solid #DDD5C5;
+}
+
+.shelfy-pdf-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #B86F50;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.shelfy-pdf-informacoes h1 {
+    margin: 12px 0 8px;
+
+    color: #24483E;
+    font-family: 'Lora', Georgia, serif;
+    font-size: clamp(26px, 3vw, 39px);
+    line-height: 1.25;
+}
+
+.shelfy-pdf-autor {
+    color: #68746C;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.shelfy-pdf-genero {
+    display: inline-block;
+
+    background: #E8EDE6;
+    color: #24483E;
+
+    padding: 5px 12px;
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Botão para abrir PDF */
+
+.shelfy-pdf-abrir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 11px 16px;
+
+    background: #24483E;
+    color: white;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: background 0.2s ease;
+}
+
+.shelfy-pdf-abrir:hover {
+    background: #19372F;
+    color: white;
+}
+
+/* Painel do leitor */
+
+.shelfy-pdf-painel {
+    overflow: hidden;
+
+    border: 1px solid #DED6C6;
+    border-radius: 15px;
+
+    background: #FFFFFF;
+
+    box-shadow: 0 8px 25px rgba(32, 47, 39, 0.07);
+}
+
+.shelfy-pdf-painel-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding: 16px 20px;
+
+    background: #FCFBF7;
+    border-bottom: 1px solid #E5DEC9;
+}
+
+.shelfy-pdf-painel-nome {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #24483E;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.shelfy-pdf-painel-nome i {
+    color: #B86F50;
+    font-size: 17px;
+}
+
+.shelfy-pdf-painel-dica {
+    color: #899087;
+    font-size: 11px;
+}
+
+/* PDF maior e mais confortável */
+
+.shelfy-pdf-visualizador {
+    display: block;
+
+    width: 100%;
+    height: 80vh;
+    min-height: 600px;
+
+    border: none;
+    background: #252525;
+}
+
+/* Rodapé */
+
+.shelfy-pdf-rodape {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 18px;
+
+    color: #899087;
+    font-size: 11px;
+}
+
+.shelfy-pdf-rodape i {
+    color: #B86F50;
+}
+
+/* GRÁFICO SEMANAL - SHELFY */
+
+.grafico-etiqueta {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    color: #B86F50;
+}
+
+.grafico-titulo {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: #24483E;
+}
+
+.grafico-periodo {
+    font-size: 11px;
+    padding: 8px;
+    border: 1px solid #DDD5C5;
+    border-radius: 7px;
+    color: #68746C;
+}
+
+.grafico-total {
+    font-family: Georgia, serif;
+    color: #24483E;
+    font-size: 30px;
+    margin: 20px 0;
+}
+
+.grafico-semana {
+    display: flex;
+    gap: 10px;
+    height: 190px;
+}
+
+.grafico-dia {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.grafico-trilha {
+    width: 100%;
+    height: 160px;
+    display: flex;
+    align-items: flex-end;
+}
+
+.grafico-barra {
+    width: 100%;
+    background: #D6E1DB;
+    border-radius: 7px 7px 0 0;
+}
+
+.grafico-barra.destaque {
+    background: #24483E;
+}
+
+.grafico-dia span {
+    font-size: 10px;
+    color: #68746C;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+
+    .shelfy-pdf-cabecalho {
+        align-items: flex-start;
+    }
+
+    .shelfy-pdf-abrir {
+        width: 100%;
+    }
+
+    .shelfy-pdf-caminho,
+    .shelfy-pdf-painel-dica {
+        display: none;
+    }
+
+    .shelfy-pdf-painel-topo {
+        padding: 13px 15px;
+    }
+
+    .shelfy-pdf-visualizador {
+        height: 72vh;
+        min-height: 480px;
+    }
+}
+
 /* CELULARES */
 @media (max-width: 575.98px) {
 

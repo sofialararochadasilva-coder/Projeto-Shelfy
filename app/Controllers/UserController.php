@@ -114,7 +114,7 @@ class UserController
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
 
         // Abre a página inicial.
-        header('Location: ' . url('home/index'));
+        header('Location: ' . url('questionario/index/inicial'));
         exit;
 
     }
