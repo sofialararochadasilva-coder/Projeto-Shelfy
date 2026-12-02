@@ -3,6 +3,7 @@
     $old = $old ?? [];
 
     $editando = isset($livro['id_livro']);
+    $ehPdf = !empty($livro['pdf_arquivo']);
 ?>
 
 <div class="container py-5">
@@ -60,7 +61,7 @@
 
                 <option value="">Selecione um gênero</option>
 
-                <?php foreach (['Romance', 'Fantasia', 'Conto', 'Ficção', 'Poesia', 'Suspense','Outros'] as $genero): ?>
+                <?php foreach (['Romance', 'Fantasia', 'Conto', 'Ficção', 'Poesia', 'Suspense', 'Filosóficos', 'Sociólogos', 'Outros'] as $genero): ?>
                     <option value="<?= e($genero) ?>"
                         <?= $generoAtual === $genero ? 'selected' : '' ?>>
                         <?= e($genero) ?>
@@ -75,23 +76,34 @@
                 Sinopse
             </label>
 
-            <textarea class="form-control" id="sinopse" name="sinopse" rows="4" required><?= e($old['sinopse'] ?? $livro['sinopse'] ?? '') ?> </textarea>
+            <textarea class="form-control" id="sinopse" name="sinopse" rows="4" required>
+                <?= e($old['sinopse'] ?? $livro['sinopse'] ?? '') ?> 
+            </textarea>
         </div>
 
         <!-- Texto do livro -->
-        <div class="mb-3">
-            <label for="texto_livro" class="form-label">
-                Conteúdo do livro
-            </label>
 
-            <textarea class="form-control"
-                    id="texto_livro"
-                    name="texto_livro"
-                    rows="8"
-                    required
-                    required><?= e($old['texto_livro'] ?? $livro['texto_livro'] ?? '') ?>
+        <?php if (!$ehPdf): ?>
+            <!-- Campo para livros tradicionais -->
+            <div class="mb-3">
+                <label for="texto_livro" class="form-label">
+                    Conteúdo do livro
+                </label>
+                <textarea class="form-control" id="texto_livro" name="texto_livro" rows="8" required>
+                    <?= e($old['texto_livro'] ?? $livro['texto_livro'] ?? '') ?>
                 </textarea>
-        </div>
+            </div>
+        <?php else: ?>
+            <!-- Informação para livros em PDF -->
+            <div class="alert alert-info">
+                <strong>Livro em PDF</strong>
+                <p class="mb-0 mt-2">
+                    Este livro possui um PDF cadastrado.
+                    Você pode editar as informações acima
+                    sem modificar o arquivo original.
+                </p>
+            </div>
+        <?php endif; ?>
 
         <!-- Capa -->
         <div class="mb-3">
@@ -99,19 +111,10 @@
                 URL da capa (opcional)
             </label>
 
-            <input type="url"
-                class="form-control"
-                id="capa_url"
-                name="capa_url"
-                maxlength="255" 
-                value="<?= e($old['capa_url'] ?? $livro['capa_url'] ?? '') ?>">
+            <input type="url" class="form-control" id="capa_url" name="capa_url" maxlength="255" value="<?= e($old['capa_url'] ?? $livro['capa_url'] ?? '') ?>">
         </div>
-
-
-        <button type="submit" class="btn btn-success" <?= $editando ? : '' ?>>
+        <button type="submit" class="btn btn-success">
             <?= $editando ? 'Salvar alterações' : 'Salvar livro' ?>
         </button>
-
     </form>
-
 </div>

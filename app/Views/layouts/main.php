@@ -26,15 +26,13 @@
 </head>
 
 <body>
-
   <!-- Barra Superior visível APENAS no celular/tablet (< 992px) para abrir o menu -->
   <header class="shelfy-mobile-header d-lg-none">
     <button class="btn shelfy-btn-menu-mobile" type="button" id="btnAbrirSidebar" aria-label="Abrir menu aria-controls="shelfySidebar" aria-expanded="false"">
       <i class="bi bi-list fs-4"></i>
     </button>
-    <a href="<?= BASE_URL ?>/home/index" class="shelfy-brand-mobile">
-      <i class="bi bi-book"></i>
-      <span>shelfy</span>
+    <a href="<?= e(url('home/index')) ?>" class="shelfy-brand-mobile">
+      <img src="<?= e(asset('img/logo-shelfy.png')) ?>" alt="Logo Shelfy" class="shelfy-logo-mobile">
     </a>
     <div style="width: 38px;"></div> <!-- Espaçador para centralizar a logo -->
   </header>
@@ -49,10 +47,8 @@
     <aside class="shelfy-sidebar" id="shelfySidebar">
       <!-- Logo Shelfy -->
       <div class="shelfy-sidebar-header">
-        <a href="<?= BASE_URL ?>/home/index" class="shelfy-brand">
-          <span class="shelfy-brand-icon">
-            <i class="bi bi-book"></i>
-          </span>
+        <a href="<?= e(url('home/index')) ?>" class="shelfy-brand">
+          <img src="<?= e(asset('img/logo-shelfy.png')) ?>" alt="Logo Shelfy" class="shelfy-logo-sidebar">
           <span class="shelfy-brand-text">shelfy</span>
         </a>
         <button class="btn text-white d-lg-none p-0" id="btnFecharSidebar" aria-label="Fechar menu">
@@ -154,8 +150,86 @@
     <!-- ==========================================
          ÁREA PRINCIPAL DE CONTEÚDO (PAPEL CREME)
          ========================================== -->
-    <main class="shelfy-main-content">
-      <?= $content ?>
+
+    <main class="shelfy-main-content" id="inicio-pagina">
+        <!-- Conteúdo normal de cada página -->
+        <div class="shelfy-conteudo-pagina">
+            <?= $content ?>
+        </div>
+        <!-- RODAPÉ DO SHELFY -->
+        <footer class="shelfy-footer">
+            <div class="shelfy-footer-grid">
+                <!-- Apresentação -->
+                <div class="shelfy-footer-sobre">
+                    <div class="shelfy-footer-logo">
+                      <img src="<?= e(asset('img/logo-shelfy.png')) ?>" alt="">
+                      <strong>shelfy</strong>
+                    </div>
+                    <p>
+                      Seu reino de leitura e conhecimento.
+                      Descubra histórias, desenvolva hábitos
+                      e evolua a cada página.
+                    </p>
+
+                    <span class="shelfy-footer-frase">
+                      ✦ Cada página, uma conquista.
+                    </span>
+                </div>
+
+                <!-- Navegação -->
+                <nav class="shelfy-footer-coluna" aria-label="Explorar o Shelfy">
+                    <h3>Explorar</h3>
+                    <a href="<?= e(url('home/index')) ?>">
+                        Início
+                    </a>
+                    <a href="<?= e(url('livro/index')) ?>">
+                        Acervo
+                    </a>
+                    <a href="<?= e(url('estante/index')) ?>">
+                        Minhas leituras
+                    </a>
+                    <a href="<?= e(url('estante/concluidos')) ?>">
+                        Concluídos
+                    </a>
+                </nav>
+
+                <!-- Evolução -->
+                <nav class="shelfy-footer-coluna" aria-label="Minha jornada">
+                    <h3>Minha jornada</h3>
+                    <a href="<?= e(url('estatisticas/index')) ?>">
+                        Estatísticas
+                    </a>
+                    <a href="<?= e(url('desafio/historico')) ?>">
+                        Desafios
+                    </a>
+                    <a href="<?= e(url('questionario/index/inicial')) ?>">
+                        Questionário
+                    </a>
+                </nav>
+
+                <!-- Conta -->
+                <nav class="shelfy-footer-coluna" aria-label="Minha conta">
+                    <h3>Minha conta</h3>
+                    <a href="<?= e(url('perfil/index')) ?>">
+                        Meu perfil
+                    </a>
+                    <a href="#inicio-pagina">
+                        Voltar ao topo
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Faixa inferior -->
+            <div class="shelfy-footer-inferior">
+                <span>
+                    &copy; <?= date('Y') ?> Shelfy.
+                    Projeto educacional.
+                </span>
+                <span>
+                    Feito para quem acredita no poder da leitura.
+                </span>
+            </div>
+        </footer>
     </main>
   </div>
 

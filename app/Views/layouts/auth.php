@@ -17,13 +17,7 @@
     <body class="shelfy-auth-body">
         <main class="shelfy-auth-layout">
             <!-- Logo -->
-            <a href="<?= e(url('auth/login')) ?>" class="shelfy-auth-brand">
-                <span class="shelfy-auth-logo">
-                    <i class="bi bi-book"></i>
-                </span>
-                <strong>shelfy</strong>
-            </a>
-
+            <img src="<?= e(asset('img/logo-shelfy.png')) ?>" alt="Logo Shelfy" class="shelfy-logo-auth">
             <!-- Conteúdo: Login ou Cadastro -->
             <?= $content ?>
             <p class="shelfy-auth-footer">

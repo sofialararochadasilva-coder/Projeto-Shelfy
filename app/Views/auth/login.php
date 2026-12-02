@@ -21,7 +21,6 @@
             </label>
             <input type="email" id="email" name="email" class="form-control" value="<?= e($email) ?>" required>
         </div>
-
         <div class="mb-3">
             <label for="password" class="form-label">
                 Senha

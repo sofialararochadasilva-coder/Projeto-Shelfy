@@ -225,17 +225,6 @@
                 http_response_code(404);
                 exit('Livro não encontrado.');
             }
-            if (!empty($livro['pdf_arquivo'])) {
-                header('Location: ' . url('pdf/ler/' . (int) $id));
-                exit;
-            }
-            // Se for PDF, abre o leitor de PDF.
-            if (!empty($livro['pdf_arquivo'])) {
-                header(
-                    'Location: ' . url('pdf/ler/' . (int) $id)
-                );
-                exit;
-            }
 
             // Prepara o token CSRF
             if (empty($_SESSION['csrf'])) {
@@ -316,14 +305,22 @@
 
             // 7. Valida os campos
             $erros = [];
-
-            foreach ([
-                'titulo', 'autor', 'genero',
-                'sinopse', 'texto_livro'
-            ] as $campo) {
+            $ehPdf = !empty($livro['pdf_arquivo']);
+            // Os campos básicos são obrigatórios para todos.
+            foreach (['titulo', 'autor', 'genero', 'sinopse'] as $campo) {
                 if ($dados[$campo] === '') {
                     $erros[] = "O campo $campo é obrigatório.";
                 }
+            }
+
+            // Somente livros tradicionais precisam de texto.
+            if (!$ehPdf && $dados['texto_livro'] === '') {
+                $erros[] = 'O conteúdo do livro é obrigatório.';
+            }
+
+            // Se for PDF, preserva o texto que já estava salvo.
+            if ($ehPdf) {
+                $dados['texto_livro'] = $livro['texto_livro'] ?? '';
             }
 
             if (mb_strlen($dados['titulo']) > 200) {
@@ -336,7 +333,7 @@
 
             $generos = [
                 'Romance', 'Fantasia', 'Conto',
-                'Ficção', 'Poesia', 'Outros'
+                'Ficção', 'Poesia', 'Sociológico', 'Filosófico', 'Outros'
             ];
 
             if (

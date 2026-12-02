@@ -36,4 +36,5 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnAbrir) btnAbrir.addEventListener('click', abrirMenu);
     if (btnFechar) btnFechar.addEventListener('click', fecharMenu);
     if (backdrop) backdrop.addEventListener('click', fecharMenu);
+    sidebar.classList.remove('aberta');
 });

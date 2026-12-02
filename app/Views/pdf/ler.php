@@ -103,3 +103,4 @@ $arquivoPdf = url('pdf/arquivo/' . (int) $livro['id_livro']);
         </span>
     </div>
 </section>
+<script src="<?= e(asset('js/cronometro-leitura.js')) ?>"></script>

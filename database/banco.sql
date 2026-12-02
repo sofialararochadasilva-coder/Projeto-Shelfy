@@ -22,6 +22,7 @@ CREATE TABLE livro (
     sinopse TEXT NOT NULL,
     texto_livro LONGTEXT NOT NULL,
     capa_url VARCHAR(255),
+    pdf_arquivo VARCHAR(64) NULL,
     criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
